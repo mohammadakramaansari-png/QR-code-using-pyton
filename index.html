@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ansari Biryani Menu</title>
+<meta name="claude:search" content="Mobile menu page for Ansari Biryani, a biryani shop. Customers browse biryani, tahari, kalia and roti with prices. Deep green and saffron design, usable as a QR code menu.">
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff8e6;--ink:#17261f;--head:#0f4d3a;--accent:#f2a900;--line:#e3d5ac}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d211a;--ink:#f6ecd0;--head:#14533f;--line:#2b4a3d}}
+:root[data-theme="dark"]{--bg:#0d211a;--ink:#f6ecd0;--head:#14533f;--line:#2b4a3d}
+*{box-sizing:inherit;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Mukta,sans-serif}
+main{max-width:480px;margin:auto}
+header{background:var(--head);color:#fff8e6;text-align:center;padding:32px 16px 24px;border-bottom:8px solid var(--accent);border-radius:0 0 50% 50%/0 0 36px 36px}
+h1{font:400 44px/1.1 "Rozha One",serif}
+section{padding:24px 18px 0}
+h2{font:400 26px "Rozha One",serif;border-bottom:3px solid var(--accent);padding-bottom:4px}
+li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+ul{list-style:none;padding:0}
+small{display:block;opacity:.75}
+b{white-space:nowrap}
+footer{text-align:center;padding:28px 18px}
+li{align-items:center}
+li>span:first-child{flex:1}
+button,#send{font:600 18px Mukta,sans-serif;border:0;border-radius:8px;background:var(--accent);color:#17261f;min-width:36px;height:36px;cursor:pointer}
+output{display:inline-block;min-width:28px;text-align:center}
+input{width:100%;padding:10px;font:inherit;margin-bottom:10px}
+#send{display:block;width:100%;height:auto;padding:12px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Ansari Biryani</h1><p>Garma garam dum biryani</p></header>
+<section><h2>Khana</h2><ul>
+<li><span>Biryani</span><b>₹250</b></li>
+<li><span>Tahari</span><b>₹150</b></li>
+<li><span>Kalia</span><b>₹100</b></li>
+</ul></section>
+<section><h2>Roti</h2><ul>
+<li><span>Sadi Roti<small>10 roti</small></span><b>₹100</b></li>
+<li><span>Tandoori Roti<small>8 roti</small></span><b>₹100</b></li>
+<li><span>Naan Roti<small>5 roti</small></span><b>₹100</b></li>
+</ul></section>
+<footer><input id="who" placeholder="Aapka naam" aria-label="Aapka naam"><input id="where" placeholder="Table number ya address" aria-label="Table number ya address"><p>Total: <strong id="total">₹0</strong></p><a id="send" target="_blank" rel="noopener" href="#">WhatsApp par order bhejein</a><p id="msg" role="status"></p></footer>
+</main>
+<script>
+const SHOP=''; // dukaan ka WhatsApp number, jaise 91XXXXXXXXXX
+const items=[...document.querySelectorAll('li')].map(li=>{
+  const price=+li.querySelector('b').textContent.slice(1);
+  const small=li.querySelector('small');
+  const name=li.firstElementChild.firstChild.textContent+(small?' ('+small.textContent+')':'');
+  const box=document.createElement('span');box.style.whiteSpace='nowrap';
+  box.innerHTML='<button aria-label="Kam karein">−</button><output>0</output><button aria-label="Add karein">+</button>';
+  li.append(box);
+  const it={name,price,qty:0};
+  const [minus,out,plus]=box.children;
+  const set=d=>{it.qty=Math.max(0,it.qty+d);out.textContent=it.qty;total.textContent='₹'+items.reduce((s,i)=>s+i.qty*i.price,0)};
+  minus.onclick=()=>set(-1);plus.onclick=()=>set(1);
+  return it;
+});
+send.onclick=e=>{
+  const picked=items.filter(i=>i.qty);
+  const err=!picked.length?'Pehle + dabakar item chuniye.':!where.value.trim()?'Table number ya address likhiye.':!SHOP?'Dukaan ka WhatsApp number abhi set nahi hai.':'';
+  msg.textContent=err;
+  if(err){e.preventDefault();return}
+  const text=['Naya order',...picked.map(i=>i.qty+' x '+i.name+' = ₹'+i.qty*i.price),'Total: '+total.textContent,'Naam: '+who.value,'Table/Address: '+where.value].join('\n');
+  send.href='https://wa.me/'+SHOP+'?text='+encodeURIComponent(text);
+};
+</script>
+</body>
+</html>
